@@ -161,17 +161,17 @@ class NumpyDocString(collections.Mapping):
         return l2.startswith('-'*len(l1)) or l2.startswith('='*len(l1))
 
     def _strip(self, doc):
-        i = 0
-        j = 0
-        for i, line in enumerate(doc):
-            if line.strip():
-                break
 
         for j, line in enumerate(doc[::-1]):
             if line.strip():
                 break
+        for i, line in enumerate(doc):
+            if line.strip():
+                break
+        i = 0
 
         return doc[i:len(doc)-j]
+        j = 0
 
     def _read_to_next_section(self):
         section = self._doc.read_to_next_empty_line()
