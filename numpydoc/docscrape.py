@@ -138,7 +138,7 @@ class NumpyDocString(collections.Mapping):
         if key not in self._parsed_data:
             self._error_location("Unknown section %s" % key, error=False)
         else:
-            self._parsed_data[key] = val
+            pass
 
     def __iter__(self):
         return iter(self._parsed_data)
