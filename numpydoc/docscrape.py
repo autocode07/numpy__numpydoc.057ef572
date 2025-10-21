@@ -17,6 +17,7 @@ class Reader(object):
     """A line-based string reader.
 
     """
+
     def __init__(self, data):
         """
         Parameters
@@ -25,68 +26,72 @@ class Reader(object):
            String with lines separated by '\n'.
 
         """
-        if isinstance(data, list):
-            self._str = data
+        if isinstance(data, str):
+            self._lines = data.split('\n')
         else:
-            self._str = data.split('\n')  # store string as list of lines
-
-        self.reset()
+            self._lines = data
+        self._index = 0
 
     def __getitem__(self, n):
-        return self._str[n]
+        return self._lines[n]
 
     def reset(self):
-        self._l = 0  # current line nr
+        self._index = 0
 
     def read(self):
-        if not self.eof():
-            out = self[self._l]
-            self._l += 1
-            return out
-        else:
-            return ''
+        if self._index < len(self._lines):
+            line = self._lines[self._index]
+            self._index += 1
+            return line
+        return ''
 
     def seek_next_non_empty_line(self):
-        for l in self[self._l:]:
-            if l.strip():
-                break
-            else:
-                self._l += 1
+        while not self.eof() and not self._lines[self._index].strip():
+            self._index += 1
 
     def eof(self):
-        return self._l >= len(self._str)
+        return self._index >= len(self._lines)
 
     def read_to_condition(self, condition_func):
-        start = self._l
-        for line in self[start:]:
+        lines = []
+        while not self.eof():
+            line = self._lines[self._index]
             if condition_func(line):
-                return self[start:self._l]
-            self._l += 1
-            if self.eof():
-                return self[start:self._l+1]
-        return []
+                break
+            lines.append(self.read())
+        return lines
 
     def read_to_next_empty_line(self):
-        self.seek_next_non_empty_line()
-
         def is_empty(line):
             return not line.strip()
-
         return self.read_to_condition(is_empty)
 
     def read_to_next_unindented_line(self):
         def is_unindented(line):
-            return (line.strip() and (len(line.lstrip()) == len(line)))
-        return self.read_to_condition(is_unindented)
+            return line and not line[0].isspace()
+        
+        lines = []
+        # Read first line
+        if not self.eof():
+            lines.append(self.read())
+        
+        # Continue reading while lines are indented or empty
+        while not self.eof():
+            line = self._lines[self._index]
+            if line.strip() and not line[0].isspace():
+                break
+            lines.append(self.read())
+        
+        return lines
 
     def peek(self, n=0):
-        if self._l + n < len(self._str):
-            return self[self._l + n]
-        else:
-            return ''
+        peek_index = self._index + n
+        if peek_index < len(self._lines):
+            return self._lines[peek_index]
+        return ''
 
     def is_empty(self):
-        return not ''.join(self._str).strip()
+        return not self._lines[self._index].strip() if not self.eof() else True
 
 
 class ParseError(Exception):
