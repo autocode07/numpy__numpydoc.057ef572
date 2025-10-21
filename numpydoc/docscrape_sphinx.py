@@ -167,12 +167,8 @@ class SphinxDocString(NumpyDocString):
         return out
 
     def _str_see_also(self, func_role):
-        out = []
-        if self['See Also']:
-            see_also = super(SphinxDocString, self)._str_see_also(func_role)
-            out = ['.. seealso::', '']
-            out += self._str_indent(see_also[2:])
-        return out
+        """TODO: Implement this function"""
+        pass
 
     def _str_warnings(self):
         out = []
