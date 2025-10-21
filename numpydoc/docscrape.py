@@ -54,6 +54,7 @@ class Reader(object):
                 self._l += 1
 
     def eof(self):
+        """TODO: Implement this function"""
         return self._l >= len(self._str)
 
     def read_to_condition(self, condition_func):
