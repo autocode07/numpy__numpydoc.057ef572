@@ -27,14 +27,10 @@ class SphinxDocString(NumpyDocString):
         self.load_config(config)
 
     def load_config(self, config):
+        """TODO: Implement this function"""
+        self.template = config.get('template', None)
         self.use_plots = config.get('use_plots', False)
         self.class_members_toctree = config.get('class_members_toctree', True)
-        self.template = config.get('template', None)
-        if self.template is None:
-            template_dirs = [os.path.join(os.path.dirname(__file__), 'templates')]
-            template_loader = FileSystemLoader(template_dirs)
-            template_env = SandboxedEnvironment(loader=template_loader)
-            self.template = template_env.get_template('numpydoc_docstring.rst')
 
     # string conversion routines
     def _str_header(self, name, symbol='`'):
