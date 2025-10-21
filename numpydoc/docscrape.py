@@ -232,9 +232,9 @@ class NumpyDocString(collections.Mapping):
             if m:
                 g = m.groups()
                 if g[1] is None:
-                    return g[3], None
-                else:
                     return g[2], g[1]
+                else:
+                    return g[3], None
             raise ParseError("%s is not a item name" % text)
 
         def push_item(name, rest):
